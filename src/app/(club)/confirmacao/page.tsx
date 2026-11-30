@@ -42,7 +42,7 @@ export default function ConfirmationPage() {
                 <p className="mb-7 text-[12px] font-semibold tracking-[.18em] text-white uppercase">
                   Candidatura · Turma fundadora
                 </p>
-                <h1 className="max-w-[10em] font-serif text-[60px] leading-[1.04] font-normal tracking-[-.01em] text-white focus-visible:outline-white lte900:text-[38px]">
+                <h1 className="max-w-[10em] font-serif text-[60px] leading-[1.04] font-normal tracking-[-.01em] text-white lte900:text-[38px]">
                   Sua candidatura foi recebida.
                 </h1>
                 <div className="mt-10 flex max-w-[30em] flex-col gap-5 text-[19px] leading-[1.6] text-white">

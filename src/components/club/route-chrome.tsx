@@ -1,22 +1,21 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { ViewTransition, useEffect, useRef, useState } from "react";
+import { ViewTransition, useEffect, useState } from "react";
 
 const PROGRESS_DURATION_MS = 430;
-const FOCUS_DELAY_MS = 440;
 const LEGACY_HASH_ROUTE = /^#\/(candidatura|confirmacao)\/?$/;
 
 /**
  * Navigation chrome shared by the club pages: the thin progress bar shown on every route change,
- * moving focus to the new page's heading, and redirecting the old `#/candidatura`-style links.
+ * and redirecting the old `#/candidatura`-style links. Route changes are announced to screen
+ * readers by Next.js itself, so focus is left where it is.
  */
 export function RouteChrome() {
   const pathname = usePathname();
   const router = useRouter();
   const [previousPathname, setPreviousPathname] = useState(pathname);
   const [moving, setMoving] = useState(false);
-  const focusedPathname = useRef(pathname);
 
   // Start the progress bar in the same render as the navigation, so it is part of the transition.
   if (pathname !== previousPathname) {
@@ -30,26 +29,11 @@ export function RouteChrome() {
     return () => window.clearTimeout(timer);
   }, [moving, pathname]);
 
+  // Initial load: links from the old single-page router used `/#/candidatura`.
   useEffect(() => {
-    if (pathname === focusedPathname.current) {
-      // Initial load: links from the old single-page router used `/#/candidatura`.
-      const legacy = LEGACY_HASH_ROUTE.exec(window.location.hash);
-      if (pathname === "/" && legacy) router.replace(`/${legacy[1]}`);
-      return;
-    }
-    focusedPathname.current = pathname;
-    if (window.location.hash) return;
-
-    const timer = window.setTimeout(() => {
-      const heading = Array.from(document.querySelectorAll<HTMLElement>("h1")).find((element) =>
-        element.checkVisibility(),
-      );
-      if (!heading) return;
-      heading.setAttribute("tabindex", "-1");
-      heading.focus({ preventScroll: true });
-    }, FOCUS_DELAY_MS);
-    return () => window.clearTimeout(timer);
-  }, [pathname, router]);
+    const legacy = LEGACY_HASH_ROUTE.exec(window.location.hash);
+    if (window.location.pathname === "/" && legacy) router.replace(`/${legacy[1]}`);
+  }, [router]);
 
   return (
     <ViewTransition name="lmc-route-progress" default="none" update="lmc-progress">
