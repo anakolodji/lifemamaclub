@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
+import { submitPartnerApplication } from "@/app/actions";
 import {
   buttonClass,
   container,
@@ -13,10 +14,16 @@ import {
   prose,
   smallNote,
 } from "@/components/partners/styles";
+import { HoneypotField } from "@/components/shared/honeypot-field";
+import {
+  optionalText,
+  PHONE_PATTERN,
+  PHONE_TITLE,
+  text,
+  TRAP_FIELD,
+  type SubmitResult,
+} from "@/lib/club-forms";
 import { cn } from "@/lib/cn";
-
-/** Where proposals are POSTed (as multipart form data). Leave empty to keep the form disabled. */
-const ENDPOINT = (process.env.NEXT_PUBLIC_PARTNER_FORM_ENDPOINT ?? "").trim();
 
 const STEPS = ["Sobre sua marca", "Sobre você", "Sobre a parceria", "Finalização"];
 
@@ -42,6 +49,32 @@ const MESSAGES = {
   failed:
     "Não foi possível enviar sua proposta agora. Nenhum dado foi confirmado como recebido. Verifique sua conexão e tente novamente.",
 };
+
+// Where each field the backend may reject lives: its label and the step that shows it.
+const FIELDS: Record<string, { label: string; step: number }> = {
+  brandName: { label: "Nome da empresa ou marca", step: 0 },
+  websiteOrInstagram: { label: "Site ou Instagram", step: 0 },
+  segment: { label: "Segmento de atuação", step: 0 },
+  cityState: { label: "Cidade e estado", step: 0 },
+  contactName: { label: "Nome da pessoa responsável", step: 1 },
+  contactRole: { label: "Cargo ou função", step: 1 },
+  email: { label: "E-mail profissional", step: 1 },
+  whatsapp: { label: "WhatsApp para contato", step: 1 },
+  collaborationTypes: { label: "Tipo de colaboração", step: 2 },
+  goal: { label: "O que você gostaria de alcançar", step: 2 },
+  offer: { label: "O que sua marca gostaria de oferecer", step: 2 },
+  period: { label: "Período ou evento de interesse", step: 2 },
+  privacyConsent: { label: "Política de Privacidade", step: 3 },
+};
+
+function failureMessage(result: Exclude<SubmitResult, { ok: true }>) {
+  if (result.reason !== "invalid")
+    return result.reason === "not_configured" ? MESSAGES.notConfigured : MESSAGES.failed;
+  const field = result.field ? FIELDS[result.field] : undefined;
+  return field
+    ? `${field.label} (etapa ${field.step + 1}): ${result.message} Volte à etapa para corrigir.`
+    : result.message;
+}
 
 const fieldClass = "flex min-w-0 flex-col gap-2.5";
 const labelClass = "text-[14px] font-bold text-cafe-900";
@@ -195,34 +228,42 @@ export function PartnerApplication() {
     event.preventDefault();
     const form = event.currentTarget;
     setStatus(null);
-    if (!validateStep(step)) return;
+    if (submitting || !validateStep(step)) return;
 
-    if (!ENDPOINT) {
-      setStatus(MESSAGES.notConfigured);
-      console.warn("Set NEXT_PUBLIC_PARTNER_FORM_ENDPOINT before publishing the partner form.");
-      return;
-    }
-
-    const payload = new FormData(form);
-    payload.append("formulario", "Candidatura para marcas parceiras");
-    payload.append("enviado_em", new Date().toISOString());
-
+    const data = new FormData(form);
     setSubmitting(true);
+    let result: SubmitResult;
     try {
-      const response = await fetch(ENDPOINT, {
-        method: "POST",
-        body: payload,
-        headers: { Accept: "application/json" },
-        credentials: "omit",
+      result = await submitPartnerApplication({
+        brandName: text(data, "marca"),
+        websiteOrInstagram: text(data, "site_ou_instagram"),
+        segment: text(data, "segmento"),
+        cityState: text(data, "cidade_estado"),
+        contactName: text(data, "nome_responsavel"),
+        contactRole: text(data, "cargo"),
+        email: text(data, "email"),
+        whatsapp: text(data, "whatsapp"),
+        collaborationTypes: data.getAll("tipo_colaboracao").map(String),
+        goal: text(data, "objetivo_parceria"),
+        offer: optionalText(data, "oferta_para_comunidade"),
+        period: optionalText(data, "periodo_evento"),
+        resources: optionalText(data, "recursos_previstos"),
+        heardFrom: optionalText(data, "origem"),
+        privacyConsent: data.get("consentimento") === "on",
+        marketingOptIn: data.get("comunicacoes") === "on",
+        trap: optionalText(data, TRAP_FIELD),
       });
-      if (!response.ok) throw new Error(`Submission failed with HTTP ${response.status}`);
+    } catch (error) {
+      // The action could not be reached, for example after a new deployment or offline.
+      console.error(error);
+      result = { ok: false, reason: "failed" };
+    }
+    setSubmitting(false);
+    if (result.ok) {
       form.reset();
       setSubmitted(true);
-    } catch (error) {
-      console.error(error);
-      setStatus(MESSAGES.failed);
-    } finally {
-      setSubmitting(false);
+    } else {
+      setStatus(failureMessage(result));
     }
   }
 
@@ -296,8 +337,9 @@ export function PartnerApplication() {
             method="post"
             noValidate
             onSubmit={onSubmit}
-            className="min-w-0 bg-white p-[50px] shadow-[0_20px_60px_rgba(53,40,32,.07)] lte820:px-6 lte820:py-8"
+            className="relative min-w-0 bg-white p-[50px] shadow-[0_20px_60px_rgba(53,40,32,.07)] lte820:px-6 lte820:py-8"
           >
+            <HoneypotField name={TRAP_FIELD} />
             <fieldset
               ref={(element) => {
                 stepRefs.current[0] = element;
@@ -436,6 +478,8 @@ export function PartnerApplication() {
                     type="tel"
                     autoComplete="tel"
                     placeholder="(11) 90000-0000"
+                    pattern={PHONE_PATTERN}
+                    title={PHONE_TITLE}
                     required
                     className={inputClass}
                   />

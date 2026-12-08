@@ -14,9 +14,27 @@ npm run format     # apply Prettier (also sorts Tailwind classes)
 npm run typecheck
 ```
 
-Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_PARTNER_FORM_ENDPOINT` to the URL that
-should receive partner applications. While it is empty, the partner form shows a "not configured"
-message instead of sending.
+## Form submissions
+
+Both forms send to the Life Mama backend, the Convex deployment shared with the ambassador Hub
+and the Manage CRM, through the server actions in `src/app/actions.ts`:
+
+- `/candidatura` (membership application) becomes a **lead** (source "Candidatura · Life Mama
+  Club"), listed in Manage under **Leads**.
+- `/candidatura-empresas` (brand application) becomes a **partner awaiting approval**, listed in
+  Manage under **Parceiras → Life Mama Club**.
+
+Set these server-only variables in `.env.local` and in the hosting environment. They are read on
+the server and never reach the browser:
+
+```dotenv
+CONVEX_URL=https://<deployment>.convex.cloud
+CLUB_FORMS_KEY=   # same value as the deployment's CLUB_FORMS_KEY (npx convex env get CLUB_FORMS_KEY)
+```
+
+While either is missing, or the key doesn't match, the forms show a "not configured" message and
+send nothing. Each form also has a hidden field: submissions that fill it are dropped as spam. See
+`life-mama-hub/docs/shared-backend.md` ("Life Mama Club website submissions") for the backend side.
 
 ## Routes
 

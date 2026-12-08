@@ -4,8 +4,18 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
+import { submitMembershipApplication } from "@/app/actions";
 import { buttonClassName, ButtonArrow } from "@/components/club/button-link";
 import { PlaceholderLink } from "@/components/club/placeholder-link";
+import { HoneypotField } from "@/components/shared/honeypot-field";
+import {
+  optionalText,
+  PHONE_PATTERN,
+  PHONE_TITLE,
+  text,
+  TRAP_FIELD,
+  type SubmitResult,
+} from "@/lib/club-forms";
 import { cn } from "@/lib/cn";
 
 const DIMENSIONS = [
@@ -23,6 +33,30 @@ const controlClass =
   "box-border min-h-[52px] w-full rounded-none border border-cafe-900/15 bg-white px-4 py-3 font-ui text-[16px] leading-[1.5] text-cafe-900 transition-[border-color] duration-350 ease-[ease] placeholder:text-cafe-600 hover:border-cafe-900/60 focus-visible:border-cafe-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cafe-900";
 const textareaClass = cn(controlClass, "min-h-[140px] resize-y leading-[1.6]");
 const hintClass = "text-[13px] leading-[1.5] font-medium text-cafe-600";
+
+// Labels of the fields the backend may reject, to point the person at the right one.
+const FIELD_LABELS: Record<string, string> = {
+  name: "Nome completo",
+  email: "E-mail",
+  whatsapp: "WhatsApp",
+  cityState: "Cidade e estado",
+  profession: "Área de atuação profissional",
+  currentMoment: "Momento atual",
+  dimensions: "Dimensões da vida",
+  interest: "O que despertou seu interesse",
+  contribution: "O que gostaria de compartilhar",
+  privacyConsent: "Política de Privacidade",
+};
+
+function failureMessage(result: Exclude<SubmitResult, { ok: true }>) {
+  if (result.reason === "invalid") {
+    const label = result.field ? FIELD_LABELS[result.field] : undefined;
+    return label ? `${label}: ${result.message}` : result.message;
+  }
+  if (result.reason === "not_configured")
+    return "O envio de candidaturas ainda não está disponível. Sua candidatura não foi enviada. Tente novamente mais tarde.";
+  return "Não foi possível enviar sua candidatura agora. Verifique sua conexão e tente novamente.";
+}
 
 /** Required-field asterisk; only field labels colour it, elsewhere it takes the text colour. */
 function Required({ accent = false }: { accent?: boolean }) {
@@ -67,7 +101,10 @@ export function ApplicationForm({ className }: { className?: string }) {
   const router = useRouter();
   const [dimensions, setDimensions] = useState<string[]>([]);
   const [dimensionError, setDimensionError] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const firstDimension = useRef<HTMLButtonElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
 
   function toggleDimension(label: string) {
     setDimensions((selected) =>
@@ -75,23 +112,58 @@ export function ApplicationForm({ className }: { className?: string }) {
     );
   }
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
+    const form = event.currentTarget;
     const hasDimension = dimensions.length > 0;
     setDimensionError(!hasDimension);
+    setError(null);
     if (!hasDimension) {
       firstDimension.current?.focus();
       return;
     }
-    if (!event.currentTarget.checkValidity()) {
-      event.currentTarget.reportValidity();
+    if (!form.checkValidity()) {
+      form.reportValidity();
       return;
     }
-    router.push("/confirmacao");
+
+    const data = new FormData(form);
+    setSubmitting(true);
+    let result: SubmitResult;
+    try {
+      result = await submitMembershipApplication({
+        name: text(data, "nome"),
+        email: text(data, "email"),
+        whatsapp: text(data, "whatsapp"),
+        cityState: text(data, "cidade"),
+        profession: text(data, "area"),
+        currentMoment: text(data, "momento"),
+        dimensions,
+        interest: text(data, "interesse"),
+        contribution: optionalText(data, "contribuir"),
+        heardFrom: optionalText(data, "origem"),
+        privacyConsent: data.get("consentimento") === "on",
+        marketingOptIn: data.get("comunicacoes") === "on",
+        trap: optionalText(data, TRAP_FIELD),
+      });
+    } catch (caught) {
+      // The action could not be reached, for example after a new deployment or offline.
+      console.error(caught);
+      result = { ok: false, reason: "failed" };
+    }
+    if (result.ok) {
+      router.push("/confirmacao");
+      return;
+    }
+    setSubmitting(false);
+    setError(failureMessage(result));
+    window.setTimeout(() => errorRef.current?.focus(), 0);
   }
 
   return (
-    <form className={className} action="#" method="post" onSubmit={onSubmit}>
+    <form className={className} method="post" onSubmit={onSubmit}>
+      <HoneypotField name={TRAP_FIELD} />
       <div className="grid grid-cols-2 gap-8 lte900:grid-cols-1">
         <Field>
           <label htmlFor="nome" className={labelClass}>
@@ -129,6 +201,8 @@ export function ApplicationForm({ className }: { className?: string }) {
             type="tel"
             autoComplete="tel"
             placeholder="(11) 90000-0000"
+            pattern={PHONE_PATTERN}
+            title={PHONE_TITLE}
             required
             className={controlClass}
           />
@@ -253,9 +327,31 @@ export function ApplicationForm({ className }: { className?: string }) {
         </Checkbox>
       </div>
 
+      {error ? (
+        <p
+          ref={errorRef}
+          role="alert"
+          tabIndex={-1}
+          className="border-l-[3px] border-argila-500 bg-argila-500/8 px-4 py-3.5 text-[14px] leading-[1.5] font-semibold text-[#8c2f24]"
+        >
+          {error}
+        </p>
+      ) : null}
+
       <div className="flex flex-wrap items-center gap-x-10 gap-y-5 pt-2">
-        <button type="submit" className={buttonClassName("primary")}>
-          Enviar candidatura <ButtonArrow />
+        <button
+          type="submit"
+          disabled={submitting}
+          aria-busy={submitting || undefined}
+          className={cn(buttonClassName("primary"), submitting && "cursor-wait opacity-70")}
+        >
+          {submitting ? (
+            "Enviando candidatura…"
+          ) : (
+            <>
+              Enviar candidatura <ButtonArrow />
+            </>
+          )}
         </button>
         <p className="max-w-[26em] text-[13px] leading-[1.5] font-medium text-cafe-600">
           Campos marcados com <Required /> são obrigatórios.
