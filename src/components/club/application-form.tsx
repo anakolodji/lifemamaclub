@@ -1,12 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
 import { submitMembershipApplication } from "@/app/actions";
 import { buttonClassName, ButtonArrow } from "@/components/club/button-link";
-import { PlaceholderLink } from "@/components/club/placeholder-link";
 import { HoneypotField } from "@/components/shared/honeypot-field";
 import {
   optionalText,
@@ -319,7 +319,11 @@ export function ApplicationForm({ className }: { className?: string }) {
       <div className="flex flex-col gap-5 border-t border-cafe-900/15 pt-8">
         <Checkbox name="consentimento" required>
           Li e concordo com o tratamento dos meus dados de candidatura conforme a{" "}
-          <PlaceholderLink>Política de Privacidade</PlaceholderLink>. <Required />
+          {/* New tab, so the answers already typed are not lost. */}
+          <Link href="/politica-de-privacidade" target="_blank" prefetch={false}>
+            Política de Privacidade
+          </Link>
+          . <Required />
         </Checkbox>
         <Checkbox name="comunicacoes">
           Quero receber comunicações da Life Mama sobre experiências e novidades do Club. Opcional —

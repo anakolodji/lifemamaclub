@@ -620,13 +620,9 @@ export function PartnerApplication() {
                     />
                     <span className="text-[13px] leading-[1.6]">
                       Li a{" "}
-                      <a
-                        href="https://lifemama.app/pt-br/privacy-policy.html"
-                        target="_blank"
-                        rel="noopener"
-                      >
+                      <Link href="/politica-de-privacidade" target="_blank" prefetch={false}>
                         Política de Privacidade
-                      </a>{" "}
+                      </Link>{" "}
                       e concordo com o tratamento dos dados fornecidos para análise da candidatura e
                       eventual contato relacionado à proposta de parceria. <Required />
                     </span>

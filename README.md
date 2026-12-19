@@ -38,13 +38,17 @@ send nothing. Each form also has a hidden field: submissions that fill it are dr
 
 ## Routes
 
-| Route                   | Page                                    |
-| ----------------------- | --------------------------------------- |
-| `/`                     | Club landing page                       |
-| `/candidatura`          | Membership application                  |
-| `/confirmacao`          | Application received                    |
-| `/parcerias`            | Partnerships landing page               |
-| `/candidatura-empresas` | Partner (brand) application, multi-step |
+| Route                      | Page                                    |
+| -------------------------- | --------------------------------------- |
+| `/`                        | Club landing page                       |
+| `/candidatura`             | Membership application                  |
+| `/confirmacao`             | Application received                    |
+| `/politica-de-privacidade` | Privacy policy (LGPD), for both forms   |
+| `/parcerias`               | Partnerships landing page               |
+| `/candidatura-empresas`    | Partner (brand) application, multi-step |
+
+The privacy policy describes the exact form fields, the providers that handle the data and the
+absence of cookies and analytics. Update it, and its date, whenever one of those changes.
 
 The old URLs keep working: `/index.html`, `/parcerias.html` and `/candidatura-empresas.html`
 redirect to the routes above, and `/#/candidatura`-style links are redirected on load.

@@ -46,7 +46,9 @@ export function HomeFooter() {
             <p className={footerHeadingClass}>Links</p>
             <PlaceholderLink className={footerLinkClass}>Life Mama App</PlaceholderLink>
             <PlaceholderLink className={footerLinkClass}>Instagram</PlaceholderLink>
-            <PlaceholderLink className={footerLinkClass}>Política de Privacidade</PlaceholderLink>
+            <Link href="/politica-de-privacidade" className={footerLinkClass}>
+              Política de Privacidade
+            </Link>
             <PlaceholderLink className={footerLinkClass}>Termos de Uso</PlaceholderLink>
           </nav>
         </div>

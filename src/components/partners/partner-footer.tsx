@@ -30,14 +30,9 @@ export function PartnerFooter() {
             <a href="https://lifemama.app/" target="_blank" rel="noopener" className={linkClass}>
               Life Mama App
             </a>
-            <a
-              href="https://lifemama.app/pt-br/privacy-policy.html"
-              target="_blank"
-              rel="noopener"
-              className={linkClass}
-            >
+            <Link href="/politica-de-privacidade" prefetch={false} className={linkClass}>
               Política de Privacidade
-            </a>
+            </Link>
           </nav>
         </div>
         <div
