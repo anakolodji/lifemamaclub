@@ -10,8 +10,7 @@ const categories = [
     number: "01",
     title: "Wellness",
     text: "Movimento, pausas, autocuidado e práticas que convidam você a se reconectar consigo mesma.",
-    caption: "Fotografia · mulheres praticando yoga, luz da manhã",
-    label: "Fotografia: mulheres praticando yoga em um espaço com luz natural",
+    alt: "Mulheres alongando as pernas em uma pista de atletismo",
     photo: "/assets/wellness-movement.jpg",
     position: "center center",
   },
@@ -19,8 +18,7 @@ const categories = [
     number: "02",
     title: "Esportes",
     text: "A oportunidade de experimentar modalidades, descobrir novas habilidades e movimentar o corpo em boa companhia.",
-    caption: "Fotografia · atividade esportiva em grupo, ao ar livre",
-    label: "Fotografia: mulheres em atividade esportiva ao ar livre",
+    alt: "Mulheres jogando tênis em uma quadra de saibro, ao ar livre",
     photo: "/assets/sport-tennis.jpg",
     position: "52% center",
   },
@@ -28,8 +26,7 @@ const categories = [
     number: "03",
     title: "Hobbies & Criatividade",
     text: "Aquarela, cerâmica, culinária e experiências que despertam interesses e abrem espaço para novas descobertas.",
-    caption: "Fotografia · oficina de cerâmica, mãos no barro",
-    label: "Fotografia: oficina de cerâmica com mulheres trabalhando o barro",
+    alt: "Mulher decorando uma tigela de barro em uma oficina de cerâmica",
     photo: "/assets/creative-ceramics.jpg",
     position: "center center",
   },
@@ -37,8 +34,7 @@ const categories = [
     number: "04",
     title: "Carreira & Negócios",
     text: "Conversas, conhecimentos e conexões que ampliam perspectivas profissionais e podem dar origem a colaborações.",
-    caption: "Fotografia · conversa sobre projetos, mesa de madeira",
-    label: "Fotografia: mulheres em conversa sobre carreira e projetos",
+    alt: "Duas mulheres conversando sobre um projeto, com imagens impressas em uma mesa de madeira",
     photo: "/assets/career-creative-projects.jpg",
     position: "center center",
   },
@@ -46,8 +42,7 @@ const categories = [
     number: "05",
     title: "Cultura",
     text: "Arte, livros, encontros e conversas que enriquecem o repertório e ampliam a maneira de olhar o mundo.",
-    caption: "Fotografia · visita a um espaço cultural",
-    label: "Fotografia: mulheres em um ambiente cultural",
+    alt: "Pessoas visitando as galerias de um museu",
     photo: "/assets/culture-museum.jpg",
     position: "center center",
   },
@@ -86,7 +81,7 @@ export function ExperienceCategories() {
         <EditorialPhoto
           key={active.number}
           src={active.photo}
-          label={active.label}
+          alt={active.alt}
           objectPosition={active.position}
           sizes="(max-width: 900px) 100vw, 668px"
           className="h-[640px]"
@@ -96,9 +91,6 @@ export function ExperienceCategories() {
               {active.number} / {active.title}
             </span>
             <p className="text-[20px] leading-[1.5] text-white">{active.text}</p>
-            <span className="mt-3 max-w-[26em] text-[12px] leading-[1.5] font-medium tracking-[.14em] text-white/78 uppercase">
-              {active.caption}
-            </span>
           </figcaption>
         </EditorialPhoto>
       </div>

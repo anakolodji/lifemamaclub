@@ -1,4 +1,4 @@
-import { EditorialCaption, EditorialPhoto } from "@/components/club/editorial-photo";
+import { EditorialPhoto } from "@/components/club/editorial-photo";
 import {
   displayMd,
   eyebrow,
@@ -49,13 +49,11 @@ export function AudienceSection() {
           </div>
           <EditorialPhoto
             src="/assets/culture-contemplation.jpg"
-            label="Fotografia: mulher em momento de leitura e contemplação, em um ambiente cultural"
+            alt="Mulher em contemplação diante de uma obra, em uma exposição de fotografias"
             objectPosition="70% center"
             sizes="(max-width: 900px) 100vw, 504px"
             className={cn("col-[8/span_5] h-[820px]", fullOnMobile)}
-          >
-            <EditorialCaption>Fotografia · leitura, movimento, contemplação</EditorialCaption>
-          </EditorialPhoto>
+          />
         </div>
       </div>
     </Reveal>

@@ -1,5 +1,5 @@
 import { ButtonLink } from "@/components/club/button-link";
-import { EditorialCaption, EditorialPhoto } from "@/components/club/editorial-photo";
+import { EditorialPhoto } from "@/components/club/editorial-photo";
 import { HomeHeader } from "@/components/club/home/home-header";
 import { eyebrow, fullOnMobile, grid12, wrap } from "@/components/club/styles";
 import { Reveal } from "@/components/shared/reveal";
@@ -57,15 +57,11 @@ export function HeroSection() {
           </div>
           <EditorialPhoto
             src="/assets/community-roundtable.jpg"
-            label="Fotografia editorial: mulheres conversando ao redor de uma mesa elegante, luz natural"
+            alt="Mulheres conversando ao redor de uma mesa com flores, em um ambiente com luz natural"
             sizes="(max-width: 900px) 100vw, 608px"
             eager
             className={cn("col-[7/span_6] mt-24 h-[720px]", fullOnMobile)}
-          >
-            <EditorialCaption>
-              Fotografia editorial · mulheres conversando ao redor de uma mesa, luz natural
-            </EditorialCaption>
-          </EditorialPhoto>
+          />
         </div>
         <div aria-hidden="true" className="mt-24 flex items-center gap-4 text-white lte900:hidden">
           <span className="block h-14 w-px bg-white/60" />

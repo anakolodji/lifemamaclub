@@ -1,5 +1,5 @@
 import { ButtonLink } from "@/components/club/button-link";
-import { EditorialCaption, EditorialPhoto } from "@/components/club/editorial-photo";
+import { EditorialPhoto } from "@/components/club/editorial-photo";
 import { eyebrow, fullOnMobile, grid12, wrap } from "@/components/club/styles";
 import { Reveal } from "@/components/shared/reveal";
 import { cn } from "@/lib/cn";
@@ -11,12 +11,10 @@ export function FoundingClassSection() {
         <div className={cn(grid12, "items-center gap-y-12 lte900:gap-y-10")}>
           <EditorialPhoto
             src="/assets/community-hands.jpg"
-            label="Fotografia marcante: pequeno grupo de mulheres reunidas, expressões espontâneas"
+            alt="Mulheres reunidas em círculo, com as mãos e os braços entrelaçados"
             sizes="(max-width: 900px) 100vw, 712px"
             className={cn("col-[1/span_7] h-[680px]", fullOnMobile)}
-          >
-            <EditorialCaption>Fotografia · mulheres reunidas, encontro verdadeiro</EditorialCaption>
-          </EditorialPhoto>
+          />
           <div className={cn("col-[8/span_5] flex flex-col gap-0", fullOnMobile)}>
             <p className={cn(eyebrow, "mb-6 text-white")}>Turma fundadora</p>
             <h2 className="font-serif text-[56px] leading-[1.04] font-normal tracking-[-.01em] text-white lte900:text-[38px]">

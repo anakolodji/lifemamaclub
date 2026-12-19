@@ -1,4 +1,4 @@
-import { EditorialCaption, EditorialPhoto } from "@/components/club/editorial-photo";
+import { EditorialPhoto } from "@/components/club/editorial-photo";
 import { displayMd, eyebrow, fullOnMobile, grid12, wrap } from "@/components/club/styles";
 import { Reveal } from "@/components/shared/reveal";
 import { cn } from "@/lib/cn";
@@ -11,14 +11,10 @@ export function ContinuitySection() {
           <div className={cn(grid12, "items-center gap-y-12 lte900:gap-y-10")}>
             <EditorialPhoto
               src="/assets/creative-floral-workshop.jpg"
-              label="Fotografia: mulheres conversando em um ambiente acolhedor, materiais naturais"
+              alt="Duas mulheres conversando enquanto preparam arranjos de flores"
               sizes="(max-width: 900px) 100vw, 608px"
               className={cn("col-[1/span_6] h-[600px]", fullOnMobile)}
-            >
-              <EditorialCaption>
-                Fotografia · mulheres conversando em ambiente acolhedor
-              </EditorialCaption>
-            </EditorialPhoto>
+            />
             <div className={cn("col-[8/span_5] flex flex-col gap-0", fullOnMobile)}>
               <p className={cn(eyebrow, "mb-6 text-oliva-600")}>Continuidade</p>
               <h2 className={cn(displayMd, "max-w-[11em] text-cafe-900")}>
